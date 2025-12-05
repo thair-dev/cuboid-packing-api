@@ -1,0 +1,302 @@
+openapi: 3.0.1
+info:
+  title: Cuboid Packing Problem
+  description: An implementation of the cuboid packing problem
+  version: 0.1.0
+servers:
+- url: /
+tags:
+- name: warehouse
+  description: Warehouse containers and packages
+paths:
+  /container:
+    get:
+      tags:
+      - warehouse
+      summary: Get a container by ID
+      operationId: container_get
+      parameters:
+      - name: container_id
+        in: query
+        description: The ID of the container to retrieved
+        required: true
+        style: form
+        explode: true
+        schema:
+          type: integer
+      responses:
+        "200":
+          description: Successfully retrieved container
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Container'
+        "404":
+          description: Container doesn't exist
+          content: {}
+      x-openapi-router-controller: swagger_server.controllers.warehouse_controller
+    post:
+      tags:
+      - warehouse
+      summary: Add a new container
+      operationId: container_post
+      parameters:
+      - name: container_id
+        in: query
+        description: The ID of the container to create
+        required: true
+        style: form
+        explode: true
+        schema:
+          type: integer
+      - name: length
+        in: query
+        description: The container length
+        required: true
+        style: form
+        explode: true
+        schema:
+          type: number
+      - name: depth
+        in: query
+        description: The container depth
+        required: true
+        style: form
+        explode: true
+        schema:
+          type: number
+      - name: height
+        in: query
+        description: The container height
+        required: true
+        style: form
+        explode: true
+        schema:
+          type: number
+      responses:
+        "201":
+          description: Container added
+          content:
+            text/plain:
+              schema:
+                type: string
+                x-content-type: text/plain
+        "403":
+          description: "Duplicate container ID, invalid container dimensions, etc."
+          content:
+            text/plain:
+              schema:
+                type: string
+                x-content-type: text/plain
+      x-openapi-router-controller: swagger_server.controllers.warehouse_controller
+  /containers:
+    get:
+      tags:
+      - warehouse
+      summary: Retrieve all containers in the warehouse
+      operationId: containers_get
+      responses:
+        "200":
+          description: Successfully retrieved containers
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Containers'
+        "404":
+          description: Containers do not exist
+          content:
+            text/plain:
+              schema:
+                type: string
+                x-content-type: text/plain
+      x-openapi-router-controller: swagger_server.controllers.warehouse_controller
+  /export:
+    get:
+      tags:
+      - warehouse
+      summary: Export or write current state of warehouse to disk
+      operationId: export_get
+      responses:
+        "200":
+          description: Successfully exported warehouse
+          content:
+            text/plain:
+              schema:
+                type: string
+                x-content-type: text/plain
+      x-openapi-router-controller: swagger_server.controllers.warehouse_controller
+  /package:
+    get:
+      tags:
+      - warehouse
+      summary: Get a package by ID
+      operationId: package_get
+      parameters:
+      - name: package_id
+        in: query
+        description: The ID of the package to retrieved
+        required: true
+        style: form
+        explode: true
+        schema:
+          type: integer
+      responses:
+        "200":
+          description: Successfully retrieved package
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Package'
+        "404":
+          description: Package doesn't exist
+          content:
+            text/plain:
+              schema:
+                type: string
+                x-content-type: text/plain
+      x-openapi-router-controller: swagger_server.controllers.warehouse_controller
+    post:
+      tags:
+      - warehouse
+      summary: Add a new package
+      operationId: package_post
+      parameters:
+      - name: package_id
+        in: query
+        description: The ID of the package to create
+        required: true
+        style: form
+        explode: true
+        schema:
+          type: integer
+      - name: length
+        in: query
+        description: The package length
+        required: true
+        style: form
+        explode: true
+        schema:
+          type: number
+      - name: depth
+        in: query
+        description: The package depth
+        required: true
+        style: form
+        explode: true
+        schema:
+          type: number
+      - name: height
+        in: query
+        description: The package height
+        required: true
+        style: form
+        explode: true
+        schema:
+          type: number
+      - name: container_id
+        in: query
+        description: The desired container to add package to
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: integer
+      responses:
+        "201":
+          description: Package added
+          content:
+            text/plain:
+              schema:
+                type: string
+                x-content-type: text/plain
+        "403":
+          description: "Duplicate package ID, invalid package dimensions, insufficient\
+            \ container space, etc."
+          content:
+            text/plain:
+              schema:
+                type: string
+                x-content-type: text/plain
+      x-openapi-router-controller: swagger_server.controllers.warehouse_controller
+  /specification:
+    get:
+      summary: Return application OAS specification
+      operationId: specification_get
+      responses:
+        "200":
+          description: Successfully retrieved specification
+          content:
+            application/json:
+              schema:
+                type: object
+                x-content-type: application/json
+      x-openapi-router-controller: swagger_server.controllers.default_controller
+components:
+  schemas:
+    Containers:
+      type: array
+      items:
+        $ref: '#/components/schemas/Container'
+    Packages:
+      type: array
+      items:
+        $ref: '#/components/schemas/Package'
+    Container:
+      required:
+      - container_id
+      - depth
+      - height
+      - length
+      type: object
+      properties:
+        length:
+          type: number
+        depth:
+          type: number
+        height:
+          type: number
+        container_id:
+          type: integer
+        packages:
+          $ref: '#/components/schemas/Packages'
+      example:
+        depth: 6.02745618307040320615897144307382404804229736328125
+        length: 0.80082819046101150206595775671303272247314453125
+        packages:
+        - depth: 2.3021358869347654518833223846741020679473876953125
+          length: 5.63737665663332876420099637471139430999755859375
+          package_id: 9
+          container_id: 3
+          height: 7.061401241503109105224211816675961017608642578125
+        - depth: 2.3021358869347654518833223846741020679473876953125
+          length: 5.63737665663332876420099637471139430999755859375
+          package_id: 9
+          container_id: 3
+          height: 7.061401241503109105224211816675961017608642578125
+        container_id: 5
+        height: 1.46581298050294517310021547018550336360931396484375
+    Package:
+      required:
+      - depth
+      - height
+      - length
+      - package_id
+      type: object
+      properties:
+        length:
+          type: number
+        depth:
+          type: number
+        height:
+          type: number
+        package_id:
+          type: integer
+        container_id:
+          type: integer
+      example:
+        depth: 2.3021358869347654518833223846741020679473876953125
+        length: 5.63737665663332876420099637471139430999755859375
+        package_id: 9
+        container_id: 3
+        height: 7.061401241503109105224211816675961017608642578125
+

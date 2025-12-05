@@ -1,0 +1,61 @@
+[tool.poetry]
+name = "packing_problem"
+version = "0.1.0"
+description = "A demonstration of a solution to the 3D cuboid packing problem."
+authors = ["Thair Judeh <thairjudeh@gmail.com>"]
+packages = [
+    { include = "packing_problem" },
+    { include = "swagger_server" },
+]
+
+[tool.poetry.scripts]
+run_server = "swagger_server.__main__:main"
+
+[tool.poetry.dependencies]
+python = "^3.9"
+connexion = {extras = ["swagger-ui"], version = "^2.12.0"}
+python-dateutil = "^2.8.2"
+setuptools = "^60.9.3"
+
+[tool.poetry.dev-dependencies]
+black = "^22.1.0"
+coverage = {extras = ["toml"], version = "^6.3.2"}
+flake8 = "^4.0.1"
+flake8-blind-except = "^0.2.0"
+flake8-bugbear = "^22.1.11"
+flake8-docstrings = "^1.6.0"
+flake8-mutable = "^1.2.0"
+flake8-rst-docstrings = "^0.2.5"
+mypy = "^0.931"
+mypy-extensions = "^0.4.3"
+pytest = "^6"
+pytest-cache = "^1.0"
+pytest-cov = "^3.0.0"
+pytest-flake8 = "^1.1.0"
+pytest-html = "^3.1.1"
+pytest-mypy = "^0.9.1"
+pytest-xdist = "^2.5.0"
+
+[tool.coverage.run]
+branch = true
+source = ["packing_problem"]
+parallel = true
+
+[tool.coverage.report]
+# show_missing = true
+
+[tool.pytest.ini_options]
+minversion = "6.0"
+addopts = "--mypy --flake8 --doctest-modules --cov-report term --cov-report html:build/coverage"
+testpaths = [
+    "tests",
+    "packing_problem",
+]
+
+[tool.black]
+line-length = 120
+# skip-string-normalization = true
+
+[build-system]
+requires = ["poetry-core>=1.0.0"]
+build-backend = "poetry.core.masonry.api"
