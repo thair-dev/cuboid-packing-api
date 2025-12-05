@@ -1,0 +1,231 @@
+openapi: 3.0.1
+info:
+  title: Cuboid Packing Problem
+  description: An implementation of the cuboid packing problem
+  version: 0.1.0
+tags:
+- name: "warehouse"
+  description: "Warehouse containers and packages"
+paths:
+  /container:
+    get:
+      tags:
+        - "warehouse"
+      summary: Get a container by ID
+      parameters:
+      - name: container_id
+        in: query
+        description: The ID of the container to retrieved
+        required: true
+        schema:
+          type: integer
+      responses:
+        200:
+          description: Successfully retrieved container
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Container'
+        404:
+          description: Container doesn't exist
+          content: {}
+    post:
+      tags:
+        - "warehouse"
+      summary: Add a new container
+      parameters:
+      - name: container_id
+        in: query
+        description: The ID of the container to create
+        required: true
+        schema:
+          type: integer
+      - name: length
+        in: query
+        description: The container length
+        required: true
+        schema:
+          type: number
+      - name: depth
+        in: query
+        description: The container depth
+        required: true
+        schema:
+          type: number
+      - name: height
+        in: query
+        description: The container height
+        required: true
+        schema:
+          type: number
+      responses:
+        201:
+          description: Container added
+          content:
+            text/plain:
+              schema:
+                type: string
+        403:
+          description: Duplicate container ID, invalid container dimensions, etc.
+          content:
+            text/plain:
+              schema:
+                type: string
+  /containers:
+    get:
+      tags:
+        - "warehouse"
+      summary: Retrieve all containers in the warehouse
+      responses:
+        200:
+          description: Successfully retrieved containers
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Containers'
+        404:
+          description: Containers do not exist
+          content:
+            text/plain:
+              schema:
+                type: string
+  /export:
+    get:
+      tags:
+        - "warehouse"
+      summary: Export or write current state of warehouse to disk
+      responses:
+        200:
+          description: Successfully exported warehouse
+          content:
+            text/plain:
+              schema:
+                type: string
+  /package:
+    get:
+      tags:
+        - "warehouse"
+      summary: Get a package by ID
+      parameters:
+      - name: package_id
+        in: query
+        description: The ID of the package to retrieved
+        required: true
+        schema:
+          type: integer
+      responses:
+        200:
+          description: Successfully retrieved package
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Package'
+        404:
+          description: Package doesn't exist
+          content:
+            text/plain:
+              schema:
+                type: string
+    post:
+      tags:
+        - "warehouse"
+      summary: Add a new package
+      parameters:
+      - name: package_id
+        in: query
+        description: The ID of the package to create
+        required: true
+        schema:
+          type: integer
+      - name: length
+        in: query
+        description: The package length
+        required: true
+        schema:
+          type: number
+      - name: depth
+        in: query
+        description: The package depth
+        required: true
+        schema:
+          type: number
+      - name: height
+        in: query
+        description: The package height
+        required: true
+        schema:
+          type: number
+      - name: container_id
+        in: query
+        description: The desired container to add package to
+        schema:
+          type: integer
+      responses:
+        201:
+          description: Package added
+          content:
+            text/plain:
+              schema:
+                type: string
+        403:
+          description: Duplicate package ID, invalid package dimensions, insufficient container space, etc.
+          content:
+            text/plain:
+              schema:
+                type: string
+  /specification:
+    get:
+      summary: Return application OAS specification
+      responses:
+        200:
+          description: Successfully retrieved specification
+          content:
+            application/json:
+              schema:
+                type: object
+components:
+  schemas:
+    Containers:
+      type: array
+      items:
+        $ref: '#/components/schemas/Container'
+    Packages:
+      type: array
+      items:
+        $ref: '#/components/schemas/Package'
+    Container:
+      required:
+        - length
+        - depth
+        - height
+        - container_id
+      type: object
+      properties:
+        length:
+          type: number
+        depth:
+          type: number
+        height:
+          type: number
+        container_id:
+          type: integer
+        packages:
+          $ref: '#/components/schemas/Packages'
+    Package:
+      required:
+        - length
+        - depth
+        - height
+        - package_id
+      type: object
+      properties:
+        length:
+          type: number
+        depth:
+          type: number
+        height:
+          type: number
+        package_id:
+          type: integer
+        container_id:
+          type: integer

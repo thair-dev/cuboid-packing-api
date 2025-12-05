@@ -1,0 +1,15 @@
+build
+.coverage
+dist
+*.egg/
+*.egg-info
+.mypy_cache
+packing_problem.db
+*.pyc
+**/*.pyc
+__pycahce__
+**/__pycahce__
+.pytest_cache
+tests
+**/tests
+.tox
