@@ -1,4 +1,5 @@
 - [Introduction](#introduction)
+- [Project Context](#project-context)
 - [Development and testing environment](#development-and-testing-environment)
 - [Cuboid Packing Algorithm](#cuboid-packing-algorithm)
 - [Running the program](#running-the-program)
